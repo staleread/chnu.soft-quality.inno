@@ -65,6 +65,18 @@ public class ItemService {
     return new ApiResponse<>(new BaseMetaData(200, true), item);
   }
 
+  public ApiResponse<BaseMetaData, Item> createItemAsApiResponse(Item item) {
+    var created = createItem(item);
+
+    return new ApiResponse<>(new BaseMetaData(201, true), created);
+  }
+
+  public ApiResponse<BaseMetaData, Item> updateItemAsApiResponse(Item item) {
+    var updated = updateItem(item);
+
+    return new ApiResponse<>(new BaseMetaData(200, true), updated);
+  }
+
   public ApiResponse<PaginationMetaData, Item> getPage(Integer page, Integer size) {
     var pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.ASC, "id"));
     var items = itemRepository.findAll(pageable);

@@ -63,13 +63,13 @@ public class ItemController {
   }
 
   @PostMapping
-  public Item createItem(@RequestBody Item item) {
-    return itemService.createItem(item);
+  public ResponseEntity<ApiResponse<BaseMetaData, Item>> createItem(@RequestBody Item item) {
+    return toResponseEntity(itemService.createItemAsApiResponse(item));
   }
 
   @PutMapping
-  public Item updateItem(@RequestBody Item item) {
-    return itemService.updateItem(item);
+  public ResponseEntity<ApiResponse<BaseMetaData, Item>> updateItem(@RequestBody Item item) {
+    return toResponseEntity(itemService.updateItemAsApiResponse(item));
   }
 
   @DeleteMapping("/{id}")
