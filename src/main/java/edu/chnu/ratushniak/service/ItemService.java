@@ -73,11 +73,18 @@ public class ItemService {
   }
 
   public ApiResponse<BaseMetaData, Item> updateItemAsApiResponse(String id, ItemRequest request) {
-    if (!itemRepository.existsById(id)) {
+    var existing = itemRepository.findById(id).orElse(null);
+
+    if (existing == null) {
       return new ApiResponse<>(new BaseMetaData(404, false, "Not found"), null);
     }
 
-    var updated = updateItem(new Item(id, request.name(), request.code(), request.quantity()));
+    var item = new Item(id, request.name(), request.code(), request.quantity());
+
+    item.setCreatedDate(existing.getCreatedDate());
+    item.setCreatedBy(existing.getCreatedBy());
+
+    var updated = updateItem(item);
 
     return new ApiResponse<>(new BaseMetaData(200, true), updated);
   }
