@@ -1,6 +1,7 @@
 package edu.chnu.ratushniak.service;
 
 import edu.chnu.ratushniak.model.Item;
+import edu.chnu.ratushniak.model.dto.request.ItemRequest;
 import edu.chnu.ratushniak.model.dto.response.ApiResponse;
 import edu.chnu.ratushniak.model.dto.response.BaseMetaData;
 import edu.chnu.ratushniak.model.dto.response.PaginationMetaData;
@@ -65,16 +66,30 @@ public class ItemService {
     return new ApiResponse<>(new BaseMetaData(200, true), item);
   }
 
-  public ApiResponse<BaseMetaData, Item> createItemAsApiResponse(Item item) {
-    var created = createItem(item);
+  public ApiResponse<BaseMetaData, Item> createItemAsApiResponse(ItemRequest request) {
+    var created = createItem(new Item(request.name(), request.code(), request.quantity()));
 
     return new ApiResponse<>(new BaseMetaData(201, true), created);
   }
 
-  public ApiResponse<BaseMetaData, Item> updateItemAsApiResponse(Item item) {
-    var updated = updateItem(item);
+  public ApiResponse<BaseMetaData, Item> updateItemAsApiResponse(String id, ItemRequest request) {
+    if (!itemRepository.existsById(id)) {
+      return new ApiResponse<>(new BaseMetaData(404, false, "Not found"), null);
+    }
+
+    var updated = updateItem(new Item(id, request.name(), request.code(), request.quantity()));
 
     return new ApiResponse<>(new BaseMetaData(200, true), updated);
+  }
+
+  public ApiResponse<BaseMetaData, Item> deleteItemByIdAsApiResponse(String id) {
+    if (!itemRepository.existsById(id)) {
+      return new ApiResponse<>(new BaseMetaData(404, false, "Not found"), null);
+    }
+
+    deleteItemById(id);
+
+    return new ApiResponse<>(new BaseMetaData(200, true), List.of());
   }
 
   public ApiResponse<PaginationMetaData, Item> getPage(Integer page, Integer size) {
@@ -89,6 +104,14 @@ public class ItemService {
     metaData.setTotalPages(items.getTotalPages());
     metaData.setFirst(items.isFirst());
     metaData.setLast(items.isLast());
+
+    if (page > 0 && page >= items.getTotalPages()) {
+      metaData.setCode(404);
+      metaData.setSuccess(false);
+      metaData.setErrorMessage("Page not found");
+
+      return new ApiResponse<>(metaData);
+    }
 
     var list = items.getContent();
     var response = new ApiResponse<>(metaData, list);

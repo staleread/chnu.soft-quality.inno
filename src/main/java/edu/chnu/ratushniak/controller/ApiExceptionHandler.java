@@ -2,15 +2,18 @@ package edu.chnu.ratushniak.controller;
 
 import edu.chnu.ratushniak.model.dto.response.ApiResponse;
 import edu.chnu.ratushniak.model.dto.response.BaseMetaData;
+import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 /** Turns every error into the unified {@link ApiResponse} with a matching HTTP status. */
@@ -36,6 +39,43 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     return ResponseEntity.status(response.getStatusCode())
         .headers(response.getHeaders())
         .body(error(response.getStatusCode(), message));
+  }
+
+  /** Names every invalid field, so the client knows what to fix. */
+  @Override
+  protected ResponseEntity<Object> handleMethodArgumentNotValid(
+      MethodArgumentNotValidException ex,
+      HttpHeaders headers,
+      HttpStatusCode status,
+      WebRequest request) {
+    var message =
+        ex.getBindingResult().getFieldErrors().stream()
+            .map(error -> error.getField() + ": " + error.getDefaultMessage())
+            .sorted()
+            .collect(Collectors.joining("; "));
+
+    return ResponseEntity.status(status).headers(headers).body(error(status, message));
+  }
+
+  /** Same as above, for constraints on request parameters. */
+  @Override
+  protected ResponseEntity<Object> handleHandlerMethodValidationException(
+      HandlerMethodValidationException ex,
+      HttpHeaders headers,
+      HttpStatusCode status,
+      WebRequest request) {
+    var message =
+        ex.getParameterValidationResults().stream()
+            .flatMap(result ->
+                result.getResolvableErrors().stream()
+                    .map(error ->
+                        result.getMethodParameter().getParameterName()
+                            + ": "
+                            + error.getDefaultMessage()))
+            .sorted()
+            .collect(Collectors.joining("; "));
+
+    return ResponseEntity.status(status).headers(headers).body(error(status, message));
   }
 
   @ExceptionHandler(Exception.class)
