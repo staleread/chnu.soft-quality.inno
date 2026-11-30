@@ -8,9 +8,7 @@ import edu.chnu.ratushniak.repository.ItemRepository;
 import jakarta.annotation.PostConstruct;
 import java.util.List;
 import lombok.AllArgsConstructor;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
@@ -23,7 +21,7 @@ public class ItemService {
   @PostConstruct
   public void init() {
     itemRepository.deleteAll();
-    List<Item> items =
+    var items =
         List.of(
             new Item("Milk", "000001", 1),
             new Item("Bread", "00002", 2),
@@ -33,6 +31,7 @@ public class ItemService {
             new Item("Chips", "00006", 3),
             new Item("Coca-Cola", "00007", 1),
             new Item("Hot dog", "00008", 1));
+
     itemRepository.saveAll(items);
   }
 
@@ -57,18 +56,20 @@ public class ItemService {
   }
 
   public ApiResponse<BaseMetaData, Item> getItemByIdAsApiResponse(String id) {
-    Item item = itemRepository.findById(id).orElse(null);
+    var item = itemRepository.findById(id).orElse(null);
+
     if (item == null) {
       return new ApiResponse<>(new BaseMetaData(404, false, "Not found"), null);
     }
+
     return new ApiResponse<>(new BaseMetaData(200, true), item);
   }
 
   public ApiResponse<PaginationMetaData, Item> getPage(Integer page, Integer size) {
-    Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.ASC, "id"));
-    Page<Item> items = itemRepository.findAll(pageable);
+    var pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.ASC, "id"));
+    var items = itemRepository.findAll(pageable);
 
-    PaginationMetaData metaData = new PaginationMetaData();
+    var metaData = new PaginationMetaData();
 
     metaData.setNumber(items.getNumber());
     metaData.setSize(items.getSize());
@@ -76,8 +77,10 @@ public class ItemService {
     metaData.setTotalPages(items.getTotalPages());
     metaData.setFirst(items.isFirst());
     metaData.setLast(items.isLast());
-    List<Item> list = items.getContent();
-    ApiResponse<PaginationMetaData, Item> response = new ApiResponse<>(metaData, list);
+
+    var list = items.getContent();
+    var response = new ApiResponse<>(metaData, list);
+
     return response;
   }
 }
