@@ -1,1 +1,50 @@
 # chnu.soft-quality.inno
+
+REST API for shop receipt items.
+
+## Run
+
+Needs MongoDB on `localhost:27017`. The `items` are wiped and seeded again on every start.
+
+```bash
+mise exec -- mvn spring-boot:run
+```
+
+Swagger UI: http://localhost:8080/swagger-ui.html
+
+## Test
+
+```bash
+mise exec -- mvn test
+```
+
+`InnoApplicationTests` needs MongoDB and, like the app, wipes the items. The controller tests don't need it.
+
+## Endpoints
+
+| Request | Success | Errors |
+|---|---|---|
+| `GET /api/v1/items?page=0&size=5` | 200 | 400 invalid `page` or `size`, 404 page past the end |
+| `GET /api/v1/items/{id}` | 200 | 404 |
+| `POST /api/v1/items` | 201 | 400 invalid body |
+| `PUT /api/v1/items/{id}` | 200 | 400 invalid body, 404 |
+| `DELETE /api/v1/items/{id}` | 200, empty `data` | 404 |
+
+`size` is 1 to 100. The body for create and update:
+
+```json
+{"name": "Tea", "code": "00009", "quantity": 1}
+```
+
+## Response format
+
+The HTTP status equals `meta.code`. On errors `data` is `null`.
+
+```json
+{
+  "meta": {"code": 404, "success": false, "errorMessage": "Not found"},
+  "data": null
+}
+```
+
+The list endpoint adds `number`, `size`, `totalElements`, `totalPages`, `first` and `last` to `meta`.
