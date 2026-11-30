@@ -4,7 +4,7 @@ REST API for shop receipt items.
 
 ## Run
 
-Needs MongoDB on `localhost:27017`. The `items` are wiped and seeded again on every start.
+Needs MongoDB on `localhost:27017`. The items are wiped and seeded again on every start; the history is kept.
 
 ```bash
 mise exec -- mvn spring-boot:run
@@ -29,6 +29,8 @@ mise exec -- mvn test
 | `POST /api/v1/items` | 201 | 400 invalid body |
 | `PUT /api/v1/items/{id}` | 200 | 400 invalid body, 404 |
 | `DELETE /api/v1/items/{id}` | 200, empty `data` | 404 |
+| `GET /api/v1/items/{id}/history/shadows` | 200 | 404 no history |
+| `GET /api/v1/items/{id}/history/changes` | 200 | 404 no history |
 
 `size` is 1 to 100. The body for create and update:
 
@@ -48,3 +50,14 @@ The HTTP status equals `meta.code`. On errors `data` is `null`.
 ```
 
 The list endpoint adds `number`, `size`, `totalElements`, `totalPages`, `first` and `last` to `meta`.
+
+## History
+
+[Javers](https://javers.org) records every save and delete made through `ItemRepository`, with the author `ADMIN`. It is stored in the `jv_snapshots` and `jv_head_id` collections. The startup wipe is not recorded.
+
+- `shadows` returns the past states of an item, newest first. `item` is `null` for a deletion.
+- `changes` returns the differences between those states, including the audit fields.
+
+History stays available after an item is deleted. Each request reads at most 100 snapshots.
+
+Items also store when and by which OS user they were created and last modified. Item responses don't include these fields.
