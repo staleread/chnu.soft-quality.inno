@@ -12,7 +12,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
 @NoArgsConstructor
 @AllArgsConstructor
 @ToString
-public class Item {
+public class Item extends AuditMetadata {
   @Id private String id;
   private String name;
   private String code;

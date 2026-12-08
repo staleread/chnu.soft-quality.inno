@@ -1,5 +1,6 @@
 package edu.chnu.ratushniak.controller;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.never;
@@ -15,12 +16,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import edu.chnu.ratushniak.model.Item;
 import edu.chnu.ratushniak.repository.ItemRepository;
 import edu.chnu.ratushniak.service.ItemService;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
@@ -148,13 +151,48 @@ class ItemControllerTests {
 
   @Test
   void updateReturns200() throws Exception {
-    when(itemRepository.existsById("1")).thenReturn(true);
+    when(itemRepository.findById("1")).thenReturn(Optional.of(item));
     when(itemRepository.save(any(Item.class))).thenReturn(item);
 
     mockMvc
         .perform(put(URL + "/1").contentType(MediaType.APPLICATION_JSON).content(VALID_BODY))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.data[0].id").value("1"));
+  }
+
+  @Test
+  void updateKeepsCreationAuditFields() throws Exception {
+    var createdDate = LocalDateTime.of(2026, 1, 1, 12, 0);
+    item.setCreatedDate(createdDate);
+    item.setCreatedBy("author");
+    when(itemRepository.findById("1")).thenReturn(Optional.of(item));
+    when(itemRepository.save(any(Item.class))).thenReturn(item);
+
+    mockMvc
+        .perform(put(URL + "/1").contentType(MediaType.APPLICATION_JSON).content(VALID_BODY))
+        .andExpect(status().isOk());
+
+    var saved = ArgumentCaptor.forClass(Item.class);
+    verify(itemRepository).save(saved.capture());
+    assertEquals(createdDate, saved.getValue().getCreatedDate());
+    assertEquals("author", saved.getValue().getCreatedBy());
+  }
+
+  @Test
+  void responseHidesAuditFields() throws Exception {
+    item.setCreatedDate(LocalDateTime.of(2026, 1, 1, 12, 0));
+    item.setCreatedBy("author");
+    item.setLastModifiedDate(LocalDateTime.of(2026, 1, 2, 12, 0));
+    item.setLastModifiedBy("editor");
+    when(itemRepository.findById("1")).thenReturn(Optional.of(item));
+
+    mockMvc
+        .perform(get(URL + "/1"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data[0].createdDate").doesNotExist())
+        .andExpect(jsonPath("$.data[0].createdBy").doesNotExist())
+        .andExpect(jsonPath("$.data[0].lastModifiedDate").doesNotExist())
+        .andExpect(jsonPath("$.data[0].lastModifiedBy").doesNotExist());
   }
 
   @Test
