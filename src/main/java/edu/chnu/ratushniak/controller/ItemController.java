@@ -8,6 +8,8 @@ import edu.chnu.ratushniak.model.dto.response.PaginationMetaData;
 import edu.chnu.ratushniak.service.ItemService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -26,11 +28,16 @@ public class ItemController {
   @Operation(summary = "Get an item by ID")
   @io.swagger.v3.oas.annotations.responses.ApiResponse(
       responseCode = "200",
-      description = "Item found")
+      description = "Item found",
+      useReturnTypeSchema = true,
+      content = @Content(examples = @ExampleObject(value = ApiExamples.ITEM_FOUND)))
   @io.swagger.v3.oas.annotations.responses.ApiResponse(
       responseCode = "404",
-      description = "Item not found")
-  public ResponseEntity<ApiResponse<BaseMetaData, Item>> getItemById(@PathVariable String id) {
+      description = "Item not found",
+      useReturnTypeSchema = true,
+      content = @Content(examples = @ExampleObject(value = ApiExamples.ITEM_NOT_FOUND)))
+  public ResponseEntity<ApiResponse<BaseMetaData, Item>> getItemById(
+      @Parameter(example = ApiExamples.ITEM_ID) @PathVariable String id) {
     return toResponseEntity(itemService.getItemByIdAsApiResponse(id));
   }
 
@@ -38,13 +45,19 @@ public class ItemController {
   @Operation(summary = "Get a page of items sorted by ID, 5 per page by default")
   @io.swagger.v3.oas.annotations.responses.ApiResponse(
       responseCode = "200",
-      description = "Page of items")
+      description = "Page of items",
+      useReturnTypeSchema = true,
+      content = @Content(examples = @ExampleObject(value = ApiExamples.ITEMS_PAGE)))
   @io.swagger.v3.oas.annotations.responses.ApiResponse(
       responseCode = "400",
-      description = "Invalid page or size")
+      description = "Invalid page or size",
+      useReturnTypeSchema = true,
+      content = @Content(examples = @ExampleObject(value = ApiExamples.INVALID_PAGE)))
   @io.swagger.v3.oas.annotations.responses.ApiResponse(
       responseCode = "404",
-      description = "Page not found")
+      description = "Page not found",
+      useReturnTypeSchema = true,
+      content = @Content(examples = @ExampleObject(value = ApiExamples.PAGE_NOT_FOUND)))
   public ResponseEntity<ApiResponse<PaginationMetaData, Item>> getItemsPage(
       @Parameter(
               description = "Request parameter. Page of paginated result. Cannot be less than zero")
@@ -60,31 +73,56 @@ public class ItemController {
   }
 
   @PostMapping
-  @Operation(summary = "Create an item")
+  @Operation(
+      summary = "Create an item",
+      requestBody =
+          @io.swagger.v3.oas.annotations.parameters.RequestBody(
+              content =
+                  @Content(
+                      mediaType = "application/json",
+                      examples = @ExampleObject(value = ApiExamples.ITEM_REQUEST))))
   @io.swagger.v3.oas.annotations.responses.ApiResponse(
       responseCode = "201",
-      description = "Item created")
+      description = "Item created",
+      useReturnTypeSchema = true,
+      content = @Content(examples = @ExampleObject(value = ApiExamples.ITEM_CREATED)))
   @io.swagger.v3.oas.annotations.responses.ApiResponse(
       responseCode = "400",
-      description = "Invalid request body")
+      description = "Invalid request body",
+      useReturnTypeSchema = true,
+      content = @Content(examples = @ExampleObject(value = ApiExamples.INVALID_ITEM)))
   public ResponseEntity<ApiResponse<BaseMetaData, Item>> createItem(
       @Valid @RequestBody ItemRequest request) {
     return toResponseEntity(itemService.createItemAsApiResponse(request));
   }
 
   @PutMapping("/{id}")
-  @Operation(summary = "Replace an item")
+  @Operation(
+      summary = "Replace an item",
+      requestBody =
+          @io.swagger.v3.oas.annotations.parameters.RequestBody(
+              content =
+                  @Content(
+                      mediaType = "application/json",
+                      examples = @ExampleObject(value = ApiExamples.ITEM_UPDATE_REQUEST))))
   @io.swagger.v3.oas.annotations.responses.ApiResponse(
       responseCode = "200",
-      description = "Item updated")
+      description = "Item updated",
+      useReturnTypeSchema = true,
+      content = @Content(examples = @ExampleObject(value = ApiExamples.ITEM_UPDATED)))
   @io.swagger.v3.oas.annotations.responses.ApiResponse(
       responseCode = "400",
-      description = "Invalid request body")
+      description = "Invalid request body",
+      useReturnTypeSchema = true,
+      content = @Content(examples = @ExampleObject(value = ApiExamples.INVALID_ITEM)))
   @io.swagger.v3.oas.annotations.responses.ApiResponse(
       responseCode = "404",
-      description = "Item not found")
+      description = "Item not found",
+      useReturnTypeSchema = true,
+      content = @Content(examples = @ExampleObject(value = ApiExamples.ITEM_NOT_FOUND)))
   public ResponseEntity<ApiResponse<BaseMetaData, Item>> updateItem(
-      @PathVariable String id, @Valid @RequestBody ItemRequest request) {
+      @Parameter(example = ApiExamples.ITEM_ID) @PathVariable String id,
+      @Valid @RequestBody ItemRequest request) {
     return toResponseEntity(itemService.updateItemAsApiResponse(id, request));
   }
 
@@ -92,11 +130,16 @@ public class ItemController {
   @Operation(summary = "Delete an item")
   @io.swagger.v3.oas.annotations.responses.ApiResponse(
       responseCode = "200",
-      description = "Item deleted, data is empty")
+      description = "Item deleted, data is empty",
+      useReturnTypeSchema = true,
+      content = @Content(examples = @ExampleObject(value = ApiExamples.ITEM_DELETED)))
   @io.swagger.v3.oas.annotations.responses.ApiResponse(
       responseCode = "404",
-      description = "Item not found")
-  public ResponseEntity<ApiResponse<BaseMetaData, Item>> deleteItem(@PathVariable String id) {
+      description = "Item not found",
+      useReturnTypeSchema = true,
+      content = @Content(examples = @ExampleObject(value = ApiExamples.ITEM_NOT_FOUND)))
+  public ResponseEntity<ApiResponse<BaseMetaData, Item>> deleteItem(
+      @Parameter(example = ApiExamples.ITEM_ID) @PathVariable String id) {
     return toResponseEntity(itemService.deleteItemByIdAsApiResponse(id));
   }
 
